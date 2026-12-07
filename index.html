@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Speed Test — UI Modern</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0d100e;
+    --bg-soft:#121613;
+    --surface:#171d18;
+    --surface-2:#1e2620;
+    --line:#2a332b;
+    --text:#f2f5ee;
+    --muted:#9aa79b;
+    --faint:#6d7a6e;
+    --accent:#b8e62e;
+    --accent-ink:#131a05;
+    --up:#ffb03a;
+    --danger:#ff6b5e;
+    --seg-off:#242c25;
+    --track:#242c25;
+    --shadow:0 18px 40px rgba(0,0,0,.45);
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#eef0e6;
+      --bg-soft:#e6e9da;
+      --surface:#ffffff;
+      --surface-2:#f4f6ec;
+      --line:#d8dcc9;
+      --text:#161a13;
+      --muted:#5d685a;
+      --faint:#8b9585;
+      --accent:#5c940d;
+      --accent-ink:#ffffff;
+      --up:#c77400;
+      --danger:#d43a2e;
+      --seg-off:#e2e6d2;
+      --track:#e2e6d2;
+      --shadow:0 18px 40px rgba(70,85,40,.16);
+    }
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background:
+      radial-gradient(1100px 500px at 85% -10%, rgba(184,230,46,.10), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{ max-width:1060px; margin:0 auto; padding:22px 18px 40px; }
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    padding-bottom:18px; border-bottom:1px solid var(--line);
+  }
+  .brand{ display:flex; align-items:center; gap:12px; min-width:0; }
+  .brand-mark{
+    width:42px; height:42px; flex:0 0 auto; border-radius:12px 12px 12px 3px;
+    background:var(--accent); display:grid; place-items:center;
+  }
+  .brand-mark svg{ display:block; }
+  .brand h1{ font-size:19px; margin:0; font-weight:800; letter-spacing:-.02em; line-height:1.1; }
+  .brand p{ margin:2px 0 0; font-size:12.5px; color:var(--muted); font-weight:600; }
+  .conn-pill{
+    display:inline-flex; align-items:center; gap:8px;
+    border:1px solid var(--line); background:var(--surface);
+    padding:9px 14px; border-radius:999px; font-size:13px; font-weight:700;
+    min-height:40px;
+  }
+  .dot{ width:9px; height:9px; border-radius:50%; background:var(--accent); flex:0 0 auto; }
+  .dot.off{ background:var(--danger); }
+  .conn-pill .sep{ width:1px; height:14px; background:var(--line); }
+  .conn-pill .dim{ color:var(--muted); font-weight:600; }
+
+  /* ---------- hero panel ---------- */
+  .panel{
+    margin-top:20px; background:var(--surface); border:1px solid var(--line);
+    border-radius:26px 26px 26px 8px; box-shadow:var(--shadow);
+    padding:26px 26px 24px; overflow:hidden; position:relative;
+  }
+  .panel-head{
+    display:flex; align-items:flex-start; justify-content:space-between; gap:14px; flex-wrap:wrap;
+  }
+  .phase-label{
+    font-family:"IBM Plex Mono", ui-monospace, monospace;
+    font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--muted); font-weight:600; margin:0;
+  }
+  .phase-label b{ color:var(--text); font-weight:700; }
+  .server-chip{
+    font-size:12.5px; font-weight:700; color:var(--muted);
+    border:1px dashed var(--line); border-radius:8px; padding:7px 10px;
+  }
+  .server-chip b{ color:var(--text); }
+
+  .hero-grid{
+    display:grid; grid-template-columns: 1.05fr .95fr; gap:10px 28px; align-items:center;
+    margin-top:6px;
+  }
+  .big-number{
+    font-family:"IBM Plex Mono", ui-monospace, monospace;
+    font-weight:700; letter-spacing:-.04em; line-height:.95;
+    font-size:clamp(76px, 17vw, 148px);
+    font-variant-numeric:tabular-nums;
+    margin:8px 0 0;
+  }
+  .big-number .unit{
+    font-size:clamp(17px, 4vw, 24px); letter-spacing:0; color:var(--muted); font-weight:600;
+    margin-left:8px;
+  }
+  .hero-sub{ color:var(--muted); font-size:14.5px; font-weight:600; margin:10px 0 0; max-width:34ch; }
+  .hero-sub b{ color:var(--text); }
+
+  .gauge-box{ width:100%; max-width:380px; justify-self:end; }
+  .gauge-box svg{ width:100%; height:auto; display:block; }
+  .gauge-legend{
+    display:flex; justify-content:space-between; font-family:"IBM Plex Mono", monospace;
+    font-size:11px; color:var(--faint); font-weight:600; margin-top:2px; padding:0 6px;
+  }
+
+  /* live chart */
+  .chart-wrap{ margin-top:18px; }
+  .chart-head{
+    display:flex; justify-content:space-between; align-items:baseline; gap:10px;
+    font-size:12px; font-weight:700; color:var(--muted); margin-bottom:6px;
+  }
+  .chart-head .live-val{ font-family:"IBM Plex Mono", monospace; color:var(--text); font-size:12.5px; }
+  .chart-frame{
+    border:1px solid var(--line); background:var(--bg-soft);
+    border-radius:14px 14px 14px 4px; overflow:hidden;
+  }
+  canvas#chart{ display:block; width:100%; height:86px; }
+
+  /* steps */
+  .steps{ display:flex; gap:8px; margin-top:18px; flex-wrap:wrap; }
+  .step{
+    flex:1 1 100px; display:flex; align-items:center; gap:9px;
+    border:1px solid var(--line); border-radius:10px; padding:10px 12px;
+    font-size:13px; font-weight:800; color:var(--faint); background:var(--surface-2);
+    transition:border-color .25s, color .25s;
+  }
+  .step .n{
+    font-family:"IBM Plex Mono", monospace; font-size:11px; font-weight:700;
+    width:22px; height:22px; border-radius:7px; display:grid; place-items:center;
+    background:var(--seg-off); color:var(--muted); flex:0 0 auto;
+  }
+  .step.active{ color:var(--text); border-color:var(--accent); }
+  .step.active .n{ background:var(--accent); color:var(--accent-ink); }
+  .step.done{ color:var(--muted); }
+  .step.done .n{ background:var(--surface); color:var(--accent); border:1px solid var(--accent); }
+
+  /* CTA */
+  .cta-row{ display:flex; gap:10px; margin-top:20px; flex-wrap:wrap; }
+  .btn-main{
+    flex:1 1 220px; min-height:58px; border:none; cursor:pointer;
+    background:var(--accent); color:var(--accent-ink);
+    font-family:inherit; font-size:17px; font-weight:800; letter-spacing:-.01em;
+    border-radius:16px 16px 16px 5px; padding:14px 22px;
+    display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  }
+  .btn-main:active{ transform:translateY(1px); }
+  .btn-main:disabled{ opacity:.55; cursor:default; }
+  .btn-ghost{
+    min-height:58px; cursor:pointer; background:transparent; color:var(--text);
+    border:1.5px solid var(--line); font-family:inherit; font-size:15px; font-weight:800;
+    border-radius:16px 16px 5px 16px; padding:14px 22px; display:none;
+    align-items:center; justify-content:center;
+  }
+  .btn-ghost.show{ display:inline-flex; }
+
+  .progress-line{ height:5px; background:var(--track); border-radius:99px; margin-top:16px; overflow:hidden; }
+  .progress-fill{ height:100%; width:0%; background:var(--accent); border-radius:99px; transition:width .3s ease; }
+  .progress-fill.up{ background:var(--up); }
+
+  /* ---------- stats ---------- */
+  .stats{
+    display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin-top:14px;
+  }
+  .stat{
+    background:var(--surface); border:1px solid var(--line);
+    padding:16px 16px 14px; min-height:104px;
+    display:flex; flex-direction:column; justify-content:space-between; gap:10px;
+  }
+  .stat:nth-child(1){ border-radius:20px 8px 8px 8px; }
+  .stat:nth-child(2){ border-radius:8px 20px 8px 8px; }
+  .stat:nth-child(3){ border-radius:8px 8px 20px 8px; }
+  .stat:nth-child(4){ border-radius:8px 8px 8px 20px; }
+  .stat .k{
+    display:flex; align-items:center; gap:7px;
+    font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--muted);
+  }
+  .stat .k svg{ flex:0 0 auto; }
+  .stat .v{ font-family:"IBM Plex Mono", monospace; font-size:27px; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+  .stat .v small{ font-size:13px; color:var(--muted); font-weight:600; margin-left:3px; }
+  .stat.hl-down .v{ color:var(--accent); }
+  .stat.hl-up .v{ color:var(--up); }
+
+  /* ---------- verdict + meta ---------- */
+  .below{ display:grid; grid-template-columns: 1.2fr .8fr; gap:12px; margin-top:12px; }
+  .card{
+    background:var(--surface); border:1px solid var(--line); border-radius:8px 20px 20px 8px;
+    padding:18px;
+  }
+  .card h2{ margin:0 0 8px; font-size:15px; font-weight:800; letter-spacing:-.01em; }
+  .card p{ margin:0; color:var(--muted); font-size:14px; line-height:1.55; font-weight:600; }
+  .card p b{ color:var(--text); }
+  .verdict-tag{
+    display:inline-block; font-family:"IBM Plex Mono", monospace; font-size:11.5px; font-weight:700;
+    letter-spacing:.1em; text-transform:uppercase; padding:5px 9px; border-radius:6px;
+    background:var(--surface-2); border:1px solid var(--line); color:var(--muted); margin-bottom:10px;
+  }
+  .verdict-tag.good{ color:var(--accent); border-color:var(--accent); }
+  .meta-list{ list-style:none; margin:0; padding:0; display:grid; gap:0; }
+  .meta-list li{
+    display:flex; justify-content:space-between; gap:12px; padding:9px 0;
+    border-bottom:1px dashed var(--line); font-size:13.5px; font-weight:600;
+  }
+  .meta-list li:last-child{ border-bottom:none; padding-bottom:0; }
+  .meta-list li:first-child{ padding-top:0; }
+  .meta-list .mk{ color:var(--muted); }
+  .meta-list .mv{ font-family:"IBM Plex Mono", monospace; font-weight:600; text-align:right; }
+
+  /* ---------- history ---------- */
+  .history{ margin-top:12px; background:var(--surface); border:1px solid var(--line); border-radius:20px 8px 8px 20px; padding:18px; }
+  .history-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .history h2{ margin:0; font-size:15px; font-weight:800; }
+  .history .summary{ font-size:12.5px; color:var(--muted); font-weight:700; font-family:"IBM Plex Mono", monospace; }
+  .hist-empty{ color:var(--faint); font-size:13.5px; font-weight:600; margin:12px 0 2px; }
+  .hist-list{ list-style:none; margin:10px 0 0; padding:0; }
+  .hist-item{
+    display:grid; grid-template-columns: 86px 1fr 1fr auto; gap:10px; align-items:center;
+    padding:11px 0; border-top:1px dashed var(--line); font-size:13.5px;
+  }
+  .hist-item .t{ font-family:"IBM Plex Mono", monospace; color:var(--muted); font-weight:600; font-size:12.5px; }
+  .hist-item .d{ font-family:"IBM Plex Mono", monospace; font-weight:700; }
+  .hist-item .d small, .hist-item .u small{ color:var(--muted); font-weight:600; font-size:11px; }
+  .hist-item .u{ font-family:"IBM Plex Mono", monospace; font-weight:600; color:var(--muted); }
+  .hist-del{
+    border:1px solid var(--line); background:transparent; color:var(--muted); cursor:pointer;
+    width:38px; height:38px; border-radius:10px; display:grid; place-items:center;
+  }
+  .hist-clear{
+    margin-top:12px; min-height:44px; padding:10px 16px; cursor:pointer;
+    background:transparent; border:1.5px solid var(--line); color:var(--text);
+    font-family:inherit; font-weight:800; font-size:13.5px; border-radius:10px; display:none;
+  }
+  .hist-clear.show{ display:inline-block; }
+
+  .err{
+    display:none; margin-top:14px; border:1px solid var(--danger); color:var(--danger);
+    background:var(--surface); border-radius:12px; padding:13px 15px; font-size:14px; font-weight:700;
+  }
+  .err.show{ display:block; }
+
+  footer{ margin-top:22px; color:var(--faint); font-size:12.5px; font-weight:600; text-align:center; line-height:1.6; }
+
+  @media (max-width: 760px){
+    .hero-grid{ grid-template-columns:1fr; }
+    .gauge-box{ justify-self:center; max-width:330px; }
+    .stats{ grid-template-columns:1fr 1fr; }
+    .below{ grid-template-columns:1fr; }
+    .panel{ padding:20px 16px; }
+    .hist-item{ grid-template-columns:70px 1fr auto; }
+    .hist-item .u{ display:none; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; animation:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ======= TOP BAR ======= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M13 2 4.5 13.5H11L9.8 22 19 10h-6.5L13 2Z" fill="#131a05"/></svg>
+      </div>
+      <div>
+        <h1>Cek Kecepatan</h1>
+        <p>Uji internet langsung dari perangkat ini</p>
+      </div>
+    </div>
+    <div class="conn-pill" role="status">
+      <span class="dot" id="onlineDot"></span>
+      <span id="onlineText">Terhubung</span>
+      <span class="sep" aria-hidden="true"></span>
+      <span class="dim" id="connType">Koneksi: —</span>
+    </div>
+  </header>
+
+  <!-- ======= MAIN PANEL ======= -->
+  <section class="panel" aria-label="Panel uji kecepatan">
+    <div class="panel-head">
+      <p class="phase-label">Tahap: <b id="phaseText">Siap</b></p>
+      <span class="server-chip">Server <b>Cloudflare · terdekat</b></span>
+    </div>
+
+    <div class="hero-grid">
+      <div>
+        <div class="big-number"><span id="bigSpeed">0.0</span><span class="unit">Mbps</span></div>
+        <p class="hero-sub" id="heroSub">Tekan <b>Mulai Tes</b> untuk mengukur ping, kecepatan unduh, dan unggah jaringanmu saat ini.</p>
+      </div>
+      <div class="gauge-box">
+        <svg id="gauge" viewBox="0 0 320 190" role="img" aria-label="Pengukur kecepatan tersegmentasi"></svg>
+        <div class="gauge-legend"><span>0</span><span>10</span><span>50</span><span>100</span><span>500</span><span>1000+</span></div>
+      </div>
+    </div>
+
+    <div class="chart-wrap">
+      <div class="chart-head">
+        <span>GRAFIK KECEPATAN LANGSUNG</span>
+        <span class="live-val" id="liveVal">— Mbps</span>
+      </div>
+      <div class="chart-frame"><canvas id="chart" width="900" height="86"></canvas></div>
+    </div>
+
+    <div class="steps" aria-hidden="true">
+      <div class="step" id="stepPing"><span class="n">1</span> Ping</div>
+      <div class="step" id="stepDown"><span class="n">2</span> Unduh</div>
+      <div class="step" id="stepUp"><span class="n">3</span> Unggah</div>
+    </div>
+
+    <div class="cta-row">
+      <button class="btn-main" id="btnStart" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4.8v14.4c0 .9 1 1.5 1.8 1L20 13a1.2 1.2 0 0 0 0-2L8.8 3.9C8 3.4 7 4 7 4.8Z" fill="currentColor"/></svg>
+        <span id="btnStartText">Mulai Tes</span>
+      </button>
+      <button class="btn-ghost" id="btnCancel" type="button">Batalkan</button>
+    </div>
+
+    <div class="progress-line"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="err" id="errBox" role="alert"></div>
+  </section>
+
+  <!-- ======= STATS ======= -->
+  <section class="stats" aria-label="Hasil pengukuran">
+    <div class="stat">
+      <span class="k"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg> Ping</span>
+      <span class="v"><span id="statPing">—</span><small>ms</small></span>
+    </div>
+    <div class="stat">
+      <span class="k"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg> Jitter</span>
+      <span class="v"><span id="statJitter">—</span><small>ms</small></span>
+    </div>
+    <div class="stat hl-down">
+      <span class="k"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13m0 0 5-5m-5 5-5-5"/><path d="M4 21h16"/></svg> Unduh</span>
+      <span class="v"><span id="statDown">—</span><small>Mbps</small></span>
+    </div>
+    <div class="stat hl-up">
+      <span class="k"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V8m0 0 5 5m-5-5-5 5"/><path d="M4 3h16"/></svg> Unggah</span>
+      <span class="v"><span id="statUp">—</span><small>Mbps</small></span>
+    </div>
+  </section>
+
+  <!-- ======= VERDICT + META ======= -->
+  <div class="below">
+    <section class="card" aria-label="Penilaian hasil">
+      <span class="verdict-tag" id="verdictTag">Belum ada hasil</span>
+      <h2 id="verdictTitle">Hasil tes akan dinilai di sini</h2>
+      <p id="verdictBody">Setelah tes selesai, kamu akan melihat penilaian sederhana: untuk apa saja koneksimu cukup cepat, misalnya streaming, panggilan video, atau game online.</p>
+    </section>
+    <section class="card" aria-label="Detail sesi">
+      <h2>Detail sesi ini</h2>
+      <ul class="meta-list">
+        <li><span class="mk">Data terpakai</span><span class="mv" id="metaData">0 MB</span></li>
+        <li><span class="mk">Durasi tes</span><span class="mv" id="metaDur">—</span></li>
+        <li><span class="mk">Jenis koneksi</span><span class="mv" id="metaConn">—</span></li>
+        <li><span class="mk">Waktu tes terakhir</span><span class="mv" id="metaTime">—</span></li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- ======= HISTORY ======= -->
+  <section class="history" aria-label="Riwayat sesi ini">
+    <div class="history-head">
+      <h2>Riwayat sesi ini</h2>
+      <span class="summary" id="histSummary"></span>
+    </div>
+    <p class="hist-empty" id="histEmpty">Belum ada tes yang dijalankan. Hasil akan muncul di sini selama halaman ini terbuka.</p>
+    <ul class="hist-list" id="histList"></ul>
+    <button class="hist-clear" id="btnClearHist" type="button">Bersihkan riwayat</button>
+  </section>
+
+  <footer>Pengukuran memakai server Cloudflare terdekat dari perangkatmu.<br/>Hasil bisa berbeda tergantung sinyal, jarak ke router, dan beban jaringan saat tes berjalan.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var DOWN_URL = "https://speed.cloudflare.com/__down";
+  var UP_URL   = "https://speed.cloudflare.com/__up";
+
+  var $ = function(id){ return document.getElementById(id); };
+  var els = {
+    phase: $("phaseText"), big: $("bigSpeed"), heroSub: $("heroSub"),
+    liveVal: $("liveVal"), btnStart: $("btnStart"), btnStartText: $("btnStartText"),
+    btnCancel: $("btnCancel"), fill: $("progressFill"), err: $("errBox"),
+    ping: $("statPing"), jitter: $("statJitter"), down: $("statDown"), up: $("statUp"),
+    vTag: $("verdictTag"), vTitle: $("verdictTitle"), vBody: $("verdictBody"),
+    mData: $("metaData"), mDur: $("metaDur"), mConn: $("metaConn"), mTime: $("metaTime"),
+    steps: { ping: $("stepPing"), down: $("stepDown"), up: $("stepUp") },
+    histList: $("histList"), histEmpty: $("histEmpty"), histSummary: $("histSummary"),
+    btnClear: $("btnClearHist"),
+    dot: $("onlineDot"), onlineText: $("onlineText"), connType: $("connType")
+  };
+
+  /* ---------- segmented gauge ---------- */
+  var SEGMENTS = 26, gaugeSegs = [];
+  (function buildGauge(){
+    var svg = $("gauge"), NS = "http://www.w3.org/2000/svg";
+    var cx = 160, cy = 168, r = 128;
+    var a0 = Math.PI, a1 = 0; // 180deg -> 0deg semicircle
+    for (var i = 0; i < SEGMENTS; i++){
+      var t0 = i / SEGMENTS, t1 = (i + 0.72) / SEGMENTS;
+      var ang0 = a0 + (a1 - a0) * t0, ang1 = a0 + (a1 - a0) * t1;
+      var inner = r - 26;
+      var x0 = cx + r * Math.cos(ang0),     y0 = cy - r * Math.sin(ang0);
+      var x1 = cx + r * Math.cos(ang1),     y1 = cy - r * Math.sin(ang1);
+      var x2 = cx + inner * Math.cos(ang1), y2 = cy - inner * Math.sin(ang1);
+      var x3 = cx + inner * Math.cos(ang0), y3 = cy - inner * Math.sin(ang0);
+      var p = document.createElementNS(NS, "path");
+      p.setAttribute("d", "M"+x0.toFixed(1)+" "+y0.toFixed(1)+
+        " A"+r+" "+r+" 0 0 1 "+x1.toFixed(1)+" "+y1.toFixed(1)+
+        " L"+x2.toFixed(1)+" "+y2.toFixed(1)+
+        " A"+inner+" "+inner+" 0 0 0 "+x3.toFixed(1)+" "+y3.toFixed(1)+" Z");
+      p.setAttribute("fill", getComputedStyle(document.documentElement).getPropertyValue("--seg-off").trim() || "#242c25");
+      p.setAttribute("class", "seg");
+      svg.appendChild(p);
+      gaugeSegs.push(p);
+    }
+  })();
+  function gaugeColor(){
+    var cs = getComputedStyle(document.documentElement);
+    return {
+      off: cs.getPropertyValue("--seg-off").trim(),
+      down: cs.getPropertyValue("--accent").trim(),
+      up: cs.getPropertyValue("--up").trim()
+    };
+  }
+  // log scale: 0..1000 Mbps -> 0..1
+  function speedFrac(mbps){
+    if (mbps <= 0) return 0;
+    return Math.min(1, Math.log10(mbps + 1) / Math.log10(1001));
+  }
+  function setGauge(mbps, mode){
+    var c = gaugeColor();
+    var lit = Math.round(speedFrac(mbps) * SEGMENTS);
+    for (var i = 0; i < SEGMENTS; i++){
+      gaugeSegs[i].setAttribute("fill", i < lit ? (mode === "up" ? c.up : c.down) : c.off);
+    }
+  }
+
+  /* ---------- live chart ---------- */
+  var chart = $("chart"), ctx = chart.getContext("2d");
+  var samples = [];
+  function drawChart(mode){
+    var W = chart.width, H = chart.height;
+    ctx.clearRect(0, 0, W, H);
+    var cs = getComputedStyle(document.documentElement);
+    var line = cs.getPropertyValue("--line").trim();
+    var col = (mode === "up" ? cs.getPropertyValue("--up") : cs.getPropertyValue("--accent")).trim();
+    ctx.strokeStyle = line; ctx.lineWidth = 1;
+    for (var g = 1; g < 4; g++){
+      ctx.beginPath(); ctx.moveTo(0, H * g / 4); ctx.lineTo(W, H * g / 4); ctx.stroke();
+    }
+    if (samples.length < 2) return;
+    var max = 10;
+    for (var i = 0; i < samples.length; i++) if (samples[i] > max) max = samples[i];
+    max *= 1.15;
+    ctx.beginPath();
+    for (var j = 0; j < samples.length; j++){
+      var x = (j / (119)) * W;
+      var y = H - (samples[j] / max) * (H - 10) - 4;
+      if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.lineJoin = "round"; ctx.stroke();
+    ctx.lineTo((samples.length - 1) / 119 * W, H); ctx.lineTo(0, H); ctx.closePath();
+    ctx.globalAlpha = 0.14; ctx.fillStyle = col; ctx.fill(); ctx.globalAlpha = 1;
+  }
+  function pushSample(v, mode){
+    samples.push(v);
+    if (samples.length > 120) samples.shift();
+    drawChart(mode);
+  }
+
+  /* ---------- connection info ---------- */
+  function connLabel(){
+    var c = navigator.connection;
+    if (!c) return "Tidak terdeteksi";
+    var parts = [];
+    if (c.effectiveType) parts.push(c.effectiveType.toUpperCase());
+    if (c.type) parts.push(c.type);
+    return parts.length ? parts.join(" · ") : "Tidak terdeteksi";
+  }
+  function refreshConn(){
+    var on = navigator.onLine;
+    els.dot.className = "dot" + (on ? "" : " off");
+    els.onlineText.textContent = on ? "Terhubung" : "Tidak ada internet";
+    els.connType.textContent = "Koneksi: " + connLabel();
+    els.mConn.textContent = connLabel();
+  }
+  window.addEventListener("online", refreshConn);
+  window.addEventListener("offline", refreshConn);
+  if (navigator.connection && navigator.connection.addEventListener){
+    navigator.connection.addEventListener("change", refreshConn);
+  }
+  refreshConn();
+
+  /* ---------- helpers ---------- */
+  function fmt(n, d){ return (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d); }
+  function fmtMB(bytes){
+    if (bytes >= 1073741824) return fmt(bytes / 1073741824, 2) + " GB";
+    return fmt(bytes / 1048576, 1) + " MB";
+  }
+  function nowTime(){
+    return new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  }
+  function setPhase(txt){ els.phase.textContent = txt; }
+  function setProgress(pct, up){
+    els.fill.style.width = Math.min(100, pct) + "%";
+    els.fill.className = "progress-fill" + (up ? " up" : "");
+  }
+  function setStep(key, state){
+    els.steps[key].className = "step" + (state ? " " + state : "");
+    if (state === "done") els.steps[key].querySelector(".n").textContent = "✓";
+    else els.steps[key].querySelector(".n").textContent = key === "ping" ? "1" : key === "down" ? "2" : "3";
+  }
+  function showError(msg){
+    els.err.textContent = msg;
+    els.err.className = "err show";
+  }
+  function hideError(){ els.err.className = "err"; }
+
+  /* ---------- test engine ---------- */
+  var running = false, aborted = false;
+  var controllers = [], xhrs = [];
+  var bytesDown = 0, bytesUp = 0;
+
+  function track(ctrl){ controllers.push(ctrl); return ctrl; }
+  function abortAll(){
+    controllers.forEach(function(c){ try { c.abort(); } catch(e){} });
+    xhrs.forEach(function(x){ try { x.abort(); } catch(e){} });
+    controllers = []; xhrs = [];
+  }
+
+  function measurePing(rounds){
+    var times = [];
+    var chain = Promise.resolve();
+    var self = this;
+    for (var i = 0; i < rounds; i++){
+      (function(){
+        chain = chain.then(function(){
+          if (aborted) throw new Error("abort");
+          var ctrl = track(new AbortController());
+          var t0 = performance.now();
+          return fetch(DOWN_URL + "?bytes=0&r=" + Math.random(), { signal: ctrl.signal, cache: "no-store" })
+            .then(function(r){ return r.text(); })
+            .then(function(){ times.push(performance.now() - t0); });
+        });
+      })();
+    }
+    return chain.then(function(){
+      times.sort(function(a, b){ return a - b; });
+      var trimmed = times.length > 2 ? times.slice(1, times.length - 0) : times;
+      var ping = trimmed.reduce(function(s, v){ return s + v; }, 0) / trimmed.length;
+      var jitter = 0;
+      if (times.length > 1){
+        var diffs = [];
+        for (var k = 1; k < times.length; k++) diffs.push(Math.abs(times[k] - times[k - 1]));
+        jitter = diffs.reduce(function(s, v){ return s + v; }, 0) / diffs.length;
+      }
+      return { ping: ping, jitter: jitter };
+    });
+  }
+
+  function measureDownload(durationMs){
+    return new Promise(function(resolve, reject){
+      var start = performance.now();
+      var lastBytes = 0, lastTime = start, lastSample = 0;
+      var current = 0, peakSamples = [];
+      var sampler = setInterval(function(){
+        var t = performance.now();
+        var inst = ((bytesDown - lastBytes) * 8) / ((t - lastTime) / 1000) / 1e6;
+        lastBytes = bytesDown; lastTime = t;
+        if (inst > 0){ current = inst; peakSamples.push(inst); }
+        els.big.textContent = fmt(Math.max(current, 0), 1);
+        els.liveVal.textContent = fmt(Math.max(current, 0), 1) + " Mbps";
+        setGauge(current, "down");
+        pushSample(Math.max(current, 0), "down");
+        setProgress(38 + ((t - start) / durationMs) * 34, false);
+      }, 200);
+
+      function oneStream(){
+        if (aborted || performance.now() - start >= durationMs) return Promise.resolve();
+        var ctrl = track(new AbortController());
+        return fetch(DOWN_URL + "?bytes=15000000&r=" + Math.random(), { signal: ctrl.signal, cache: "no-store" })
+          .then(function(r){
+            var reader = r.body.getReader();
+            function pump(){
+              return reader.read().then(function(res){
+                if (res.done) return;
+                bytesDown += res.value.byteLength;
+                if (aborted || performance.now() - start >= durationMs){ try { reader.cancel(); } catch(e){} return; }
+                return pump();
+              });
+            }
+            return pump();
+          })
+          .then(function(){ return oneStream(); })
+          .catch(function(){ return null; });
+      }
+      var streams = [];
+      for (var s = 0; s < 3; s++) streams.push(oneStream());
+      Promise.all(streams).then(function(){
+        clearInterval(sampler);
+        if (aborted) return reject(new Error("abort"));
+        var elapsed = (performance.now() - start) / 1000;
+        var avg = (bytesDown * 8) / elapsed / 1e6;
+        // Blend average with median of upper samples to reduce ramp-up drag
+        peakSamples.sort(function(a, b){ return a - b; });
+        var upper = peakSamples.slice(Math.floor(peakSamples.length * 0.35));
+        var med = upper.length ? upper[Math.floor(upper.length / 2)] : avg;
+        resolve(Math.max(avg, Math.min(med, avg * 1.6)));
+      });
+    });
+  }
+
+  function measureUpload(durationMs){
+    return new Promise(function(resolve, reject){
+      var size = 3000000;
+      var data = new Uint8Array(size);
+      for (var i = 0; i < size; i += 4096){ data[i] = (i / 4096) % 251; }
+      var blob = new Blob([data], { type: "application/octet-stream" });
+      var start = performance.now();
+      var lastBytes = 0, lastTime = start, current = 0, peakSamples = [];
+      var sampler = setInterval(function(){
+        var t = performance.now();
+        var inst = ((bytesUp - lastBytes) * 8) / ((t - lastTime) / 1000) / 1e6;
+        lastBytes = bytesUp; lastTime = t;
+        if (inst > 0){ current = inst; peakSamples.push(inst); }
+        els.big.textContent = fmt(Math.max(current, 0), 1);
+        els.liveVal.textContent = fmt(Math.max(current, 0), 1) + " Mbps";
+        setGauge(current, "up");
+        pushSample(Math.max(current, 0), "up");
+        setProgress(74 + ((t - start) / durationMs) * 24, true);
+      }, 200);
+
+      function onePost(){
+        if (aborted || performance.now() - start >= durationMs) return Promise.resolve();
+        return new Promise(function(res){
+          var xhr = new XMLHttpRequest();
+          xhrs.push(xhr);
+          var counted = 0;
+          xhr.open("POST", UP_URL + "?r=" + Math.random(), true);
+          xhr.upload.onprogress = function(e){
+            var delta = e.loaded - counted;
+            counted = e.loaded;
+            bytesUp += delta;
+          };
+          xhr.onload = function(){ res(); };
+          xhr.onerror = function(){ res(); };
+          xhr.onabort = function(){ res(); };
+          xhr.send(blob);
+        }).then(function(){ return onePost(); });
+      }
+      var posts = [];
+      for (var s = 0; s < 2; s++) posts.push(onePost());
+      Promise.all(posts).then(function(){
+        clearInterval(sampler);
+        if (aborted) return reject(new Error("abort"));
+        var elapsed = (performance.now() - start) / 1000;
+        var avg = (bytesUp * 8) / elapsed / 1e6;
+        peakSamples.sort(function(a, b){ return a - b; });
+        var upper = peakSamples.slice(Math.floor(peakSamples.length * 0.35));
+        var med = upper.length ? upper[Math.floor(upper.length / 2)] : avg;
+        resolve(Math.max(avg, Math.min(med, avg * 1.6)));
+      });
+    });
+  }
+
+  /* ---------- verdict ---------- */
+  function verdict(down, up, ping){
+    if (down >= 100) return { tag: "Sangat cepat", title: "Koneksi ngebut — semua aktivitas lancar",
+      body: "Streaming 4K di beberapa perangkat, unduhan besar, dan game online semuanya aman. Ping " + Math.round(ping) + " ms juga nyaman untuk panggilan video dan game kompetitif ringan." };
+    if (down >= 50) return { tag: "Cepat", title: "Nyaman untuk streaming 4K dan kerja online",
+      body: "Streaming 4K, panggilan video HD, dan unduhan besar berjalan lancar. Unggah " + fmt(up, 1) + " Mbps cukup untuk mengirim file dan live streaming kualitas menengah." };
+    if (down >= 25) return { tag: "Bagus", title: "Cukup untuk streaming HD dan panggilan video",
+      body: "Streaming HD dan rapat online lancar. Streaming 4K bisa sesekali buffering kalau banyak perangkat memakai jaringan bersamaan." };
+    if (down >= 10) return { tag: "Cukup", title: "Aman untuk browsing dan streaming SD–HD",
+      body: "Browsing, media sosial, dan streaming kualitas SD sampai HD masih nyaman. Unduhan besar akan terasa lama, dan game online bergantung pada kestabilan ping." };
+    if (down >= 3) return { tag: "Lambat", title: "Dasar saja: chat, email, dan browsing ringan",
+      body: "Kecepatan segini pas-pasan. Streaming video sebaiknya di kualitas rendah, dan hindari unduhan besar atau banyak perangkat aktif bersamaan." };
+    return { tag: "Sangat lambat", title: "Koneksi sangat terbatas",
+      body: "Hampir semua aktivitas berat akan tersendat. Coba pindah lebih dekat ke router, ganti ke jaringan lain, atau periksa gangguan dari penyedia layananmu." };
+  }
+
+  /* ---------- history (in-memory, sesi ini saja) ---------- */
+  var history = [];
+  function renderHistory(){
+    els.histList.innerHTML = "";
+    els.histEmpty.style.display = history.length ? "none" : "block";
+    els.btnClear.className = "hist-clear" + (history.length ? " show" : "");
+    history.forEach(function(h, idx){
+      var li = document.createElement("li");
+      li.className = "hist-item";
+      li.innerHTML = "<span class='t'></span>" +
+        "<span class='d'></span>" +
+        "<span class='u'></span>";
+      li.querySelector(".t").textContent = h.time;
+      li.querySelector(".d").innerHTML = "↓ " + fmt(h.down, 1) + " <small>Mbps</small>";
+      li.querySelector(".u").innerHTML = "↑ " + fmt(h.up, 1) + " <small>Mbps · ping " + Math.round(h.ping) + " ms</small>";
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "hist-del"; del.setAttribute("aria-label", "Hapus hasil ini");
+      del.innerHTML = "<svg width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round'><path d='M5 5l14 14M19 5L5 19'/></svg>";
+      del.addEventListener("click", function(){ history.splice(idx, 1); renderHistory(); });
+      li.appendChild(del);
+      els.histList.appendChild(li);
+    });
+    if (history.length){
+      var avgD = history.reduce(function(s, h){ return s + h.down; }, 0) / history.length;
+      var best = Math.max.apply(null, history.map(function(h){ return h.down; }));
+      els.histSummary.textContent = history.length + " tes · rata-rata ↓ " + fmt(avgD, 1) + " Mbps · tercepat " + fmt(best, 1) + " Mbps";
+    } else {
+      els.histSummary.textContent = "";
+    }
+  }
+  els.btnClear.addEventListener("click", function(){ history = []; renderHistory(); });
+
+  /* ---------- run ---------- */
+  function setRunningUI(on){
+    running = on;
+    els.btnStart.disabled = on;
+    els.btnStartText.textContent = on ? "Sedang Mengukur…" : (history.length ? "Tes Ulang" : "Mulai Tes");
+    els.btnCancel.className = "btn-ghost" + (on ? " show" : "");
+  }
+
+  function runTest(){
+    if (running) return;
+    hideError();
+    aborted = false; controllers = []; xhrs = [];
+    bytesDown = 0; bytesUp = 0; samples = [];
+    drawChart("down");
+    els.ping.textContent = "—"; els.jitter.textContent = "—";
+    els.down.textContent = "—"; els.up.textContent = "—";
+    els.big.textContent = "0.0"; els.liveVal.textContent = "— Mbps";
+    setGauge(0, "down"); setProgress(2, false);
+    ["ping", "down", "up"].forEach(function(k){ setStep(k, ""); });
+    els.vTag.textContent = "Mengukur…"; els.vTag.className = "verdict-tag";
+    els.vTitle.textContent = "Tes sedang berjalan";
+    els.vBody.textContent = "Tahan dulu aktivitas berat di jaringan yang sama supaya hasilnya akurat.";
+    setRunningUI(true);
+    var t0 = performance.now();
+
+    setStep("ping", "active"); setPhase("Ping & jitter");
+    els.heroSub.innerHTML = "Mengukur <b>ping</b> — seberapa cepat server merespons perangkatmu.";
+    measurePing(6)
+      .then(function(res){
+        els.ping.textContent = Math.round(res.ping);
+        els.jitter.textContent = Math.round(res.jitter);
+        setStep("ping", "done"); setProgress(36, false);
+
+        setStep("down", "active"); setPhase("Kecepatan unduh");
+        els.heroSub.innerHTML = "Mengukur <b>unduh</b> — menarik data dari server secepat mungkin.";
+        return measureDownload(8000).then(function(d){
+          els.down.textContent = fmt(d, 1);
+          setStep("down", "done"); setProgress(72, false);
+          window._lastDown = d; window._lastPing = res;
+        });
+      })
+      .then(function(){
+        setStep("up", "active"); setPhase("Kecepatan unggah");
+        els.heroSub.innerHTML = "Mengukur <b>unggah</b> — mengirim data dari perangkatmu ke server.";
+        els.big.textContent = "0.0";
+        return measureUpload(6000);
+      })
+      .then(function(u){
+        els.up.textContent = fmt(u, 1);
+        setStep("up", "done"); setProgress(100, true);
+        setPhase("Selesai");
+        els.big.textContent = fmt(window._lastDown, 1);
+        setGauge(window._lastDown, "down");
+        els.liveVal.textContent = fmt(window._lastDown, 1) + " Mbps";
+        els.heroSub.innerHTML = "Tes selesai. Angka besar di kiri adalah <b>kecepatan unduh</b> terakhir.";
+        var dur = (performance.now() - t0) / 1000;
+        els.mData.textContent = fmtMB(bytesDown + bytesUp);
+        els.mDur.textContent = fmt(dur, 1) + " detik";
+        els.mTime.textContent = nowTime();
+        var v = verdict(window._lastDown, u, window._lastPing.ping);
+        els.vTag.textContent = v.tag; els.vTag.className = "verdict-tag good";
+        els.vTitle.textContent = v.title; els.vBody.textContent = v.body;
+        history.unshift({ time: nowTime(), down: window._lastDown, up: u, ping: window._lastPing.ping });
+        renderHistory();
+        setRunningUI(false);
+      })
+      .catch(function(e){
+        setRunningUI(false);
+        if (aborted || (e && e.message === "abort")){
+          setPhase("Dibatalkan");
+          els.heroSub.innerHTML = "Tes dibatalkan. Tekan <b>Mulai Tes</b> untuk mencoba lagi.";
+          setProgress(0, false);
+          ["ping", "down", "up"].forEach(function(k){ if (els.steps[k].className.indexOf("active") > -1) setStep(k, ""); });
+          els.vTag.textContent = "Dibatalkan"; els.vTitle.textContent = "Tes dihentikan";
+          els.vBody.textContent = "Tidak ada hasil yang dicatat dari tes yang dibatalkan.";
+          return;
+        }
+        setPhase("Gagal");
+        showError("Tes gagal dijalankan. Periksa koneksi internetmu, lalu coba lagi. Server pengukuran mungkin sedang tidak terjangkau dari jaringanmu.");
+        els.vTag.textContent = "Gagal"; els.vTitle.textContent = "Tes tidak selesai";
+        els.vBody.textContent = "Tidak ada hasil yang bisa dinilai karena pengukuran terputus.";
+      });
+  }
+
+  els.btnStart.addEventListener("click", runTest);
+  els.btnCancel.addEventListener("click", function(){
+    aborted = true; abortAll();
+  });
+
+  drawChart("down");
+  renderHistory();
+})();
+</script>
+</body>
+</html>
